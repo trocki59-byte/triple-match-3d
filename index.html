@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>Triple Match 3D</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%236c5ce7'/%3E%3Cpolygon points='32,10 38,24 54,26 42,36 45,52 32,44 19,52 22,36 10,26 26,24' fill='%23ffc312'/%3E%3C/svg%3E"
+    />
+    <script type="module" crossorigin src="./assets/index-8NJsXsMn.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-TnVkHBkH.css">
+  </head>
+  <body>
+    <div id="app">
+      <div id="canvas-wrap">
+        <canvas id="game-canvas"></canvas>
+        <div id="freeze-overlay" class="hidden"></div>
+        <div id="floating-layer"></div>
+        <div id="hover-pill" class="hidden"></div>
+      </div>
+
+      <!-- Top HUD -->
+      <header id="hud-top">
+        <div class="hud-group">
+          <div class="hud-pill level-pill">
+            <span class="pill-label">SEVİYE</span>
+            <span id="hud-level" class="pill-value">1</span>
+          </div>
+          <div class="hud-pill remaining-pill" title="Kalan 3D nesne sayısı">
+            <span class="pill-icon">🎯</span>
+            <span id="hud-remaining" class="pill-value">18</span>
+          </div>
+        </div>
+
+        <div class="hud-center">
+          <div id="timer-pill" class="hud-pill timer-pill">
+            <span id="timer-icon" class="pill-icon">⏱️</span>
+            <span id="hud-timer" class="pill-value">02:00</span>
+          </div>
+          <div id="combo-wrap" class="combo-wrap hidden">
+            <div class="combo-badge">
+              <span id="combo-text">KOMBO x2</span>
+            </div>
+            <div class="combo-bar-track">
+              <div id="combo-bar-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-group hud-right">
+          <div class="hud-pill score-pill">
+            <span class="pill-icon">⭐</span>
+            <span id="hud-score" class="pill-value">0</span>
+          </div>
+          <button id="btn-sound" class="icon-btn" aria-label="Sesi aç veya kapat" title="Ses">
+            🔊
+          </button>
+          <button id="btn-pause" class="icon-btn" aria-label="Duraklat" title="Duraklat">
+            ⏸️
+          </button>
+        </div>
+      </header>
+
+      <!-- Danger Banner -->
+      <div id="danger-banner" class="hidden">
+        ⚠️ Tepsi dolmak üzere! Eşleştir veya güçlendirici kullan.
+      </div>
+
+      <!-- Bottom Boosters Dock -->
+      <footer id="hud-bottom">
+        <div class="booster-dock">
+          <button class="booster-btn" data-booster="undo" id="booster-undo">
+            <span class="booster-emoji">↩️</span>
+            <span class="booster-name">Geri Al</span>
+            <span class="booster-count" id="count-undo">3</span>
+          </button>
+          <button class="booster-btn" data-booster="magnet" id="booster-magnet">
+            <span class="booster-emoji">🧲</span>
+            <span class="booster-name">Mıknatıs</span>
+            <span class="booster-count" id="count-magnet">3</span>
+          </button>
+          <button class="booster-btn" data-booster="shuffle" id="booster-shuffle">
+            <span class="booster-emoji">🌪️</span>
+            <span class="booster-name">Karıştır</span>
+            <span class="booster-count" id="count-shuffle">3</span>
+          </button>
+          <button class="booster-btn" data-booster="freeze" id="booster-freeze">
+            <span class="booster-emoji">❄️</span>
+            <span class="booster-name">Dondur</span>
+            <span class="booster-count" id="count-freeze">2</span>
+          </button>
+        </div>
+      </footer>
+
+      <!-- Start / Title Modal -->
+      <div id="modal-start" class="modal-backdrop">
+        <div class="modal-card start-card">
+          <div class="brand-badge">3D EŞLEŞTİRME BULMACASI</div>
+          <h1 class="game-title">
+            Triple Match <span class="title-3d">3D</span>
+          </h1>
+          <p class="game-subtitle">
+            Aynı <strong>3 adet 3D nesneye</strong> tıkla, alt tepside eşleştirip tahtayı temizle!
+            7 yuva dolmadan ve süre bitmeden tüm nesneleri yok et.
+          </p>
+
+          <div class="how-grid">
+            <div class="how-item">
+              <span class="how-icon">👆</span>
+              <span>3 aynı nesneyi seç</span>
+            </div>
+            <div class="how-item">
+              <span class="how-icon">⚡</span>
+              <span>Hızlı eşleştir, kombo yap</span>
+            </div>
+            <div class="how-item">
+              <span class="how-icon">🧲</span>
+              <span>Güçlendiricileri kullan</span>
+            </div>
+          </div>
+
+          <div class="best-strip" id="start-best-strip">
+            <span>🏆 En Yüksek Skor: <strong id="start-best-score">0</strong></span>
+            <span>🔓 Açık Seviye: <strong id="start-unlocked-level">1</strong></span>
+          </div>
+
+          <div class="level-picker-row">
+            <label for="level-select">Seviye Seç:</label>
+            <select id="level-select"></select>
+          </div>
+
+          <button id="btn-play" class="primary-btn">OYNA ▶</button>
+        </div>
+      </div>
+
+      <!-- Pause Modal -->
+      <div id="modal-pause" class="modal-backdrop hidden">
+        <div class="modal-card">
+          <h2 class="modal-heading">Oyun Duraklatıldı</h2>
+          <p class="modal-sub">Seviye <span id="pause-level">1</span></p>
+          <div class="modal-actions">
+            <button id="btn-resume" class="primary-btn">Devam Et</button>
+            <button id="btn-restart-pause" class="secondary-btn">Seviyeyi Yeniden Başlat</button>
+            <button id="btn-home-pause" class="ghost-btn">Ana Menü</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Level Complete Modal -->
+      <div id="modal-win" class="modal-backdrop hidden">
+        <div class="modal-card win-card">
+          <div class="win-badge">HARİKA İŞ!</div>
+          <h2 class="modal-heading">Seviye <span id="win-level">1</span> Tamamlandı</h2>
+          <div class="stars-row" id="win-stars">
+            <span class="star">★</span>
+            <span class="star">★</span>
+            <span class="star">★</span>
+          </div>
+          <div class="stats-grid">
+            <div class="stat-box">
+              <span class="stat-label">Skor</span>
+              <span class="stat-val" id="win-score">0</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Süre Bonusu</span>
+              <span class="stat-val" id="win-time-bonus">+0</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Maks. Kombo</span>
+              <span class="stat-val" id="win-max-combo">x1</span>
+            </div>
+          </div>
+          <div class="reward-banner">
+            🎁 Seviye Ödülü: Tüm güçlendiricilere <strong>+1</strong> eklendi!
+          </div>
+          <div class="modal-actions">
+            <button id="btn-next-level" class="primary-btn">Sonraki Seviye ➜</button>
+            <button id="btn-replay-win" class="secondary-btn">Tekrar Oyna</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game Over Modal -->
+      <div id="modal-lose" class="modal-backdrop hidden">
+        <div class="modal-card lose-card">
+          <div class="lose-badge" id="lose-reason-badge">TEPSİ DOLDU</div>
+          <h2 class="modal-heading" id="lose-title">Neredeyse Başarıyordun!</h2>
+          <p class="modal-sub" id="lose-subtitle">
+            Alt tepside boş yuva kalmadı. Tekrar deneyip bu seviyeyi geçebilirsin!
+          </p>
+          <div class="stats-grid two-col">
+            <div class="stat-box">
+              <span class="stat-label">Skor</span>
+              <span class="stat-val" id="lose-score">0</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Kalan Nesne</span>
+              <span class="stat-val" id="lose-remaining">0</span>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button id="btn-retry" class="primary-btn">Tekrar Dene ↻</button>
+            <button id="btn-home-lose" class="ghost-btn">Ana Menü</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </body>
+</html>
